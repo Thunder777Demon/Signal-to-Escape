@@ -20,6 +20,11 @@ const player = {
 };
 
 const keys = new Set();
+const walls = [
+    { x: 125, y: 145, w: 105, h: 42 },
+    { x: 390, y: 105, w: 105, h: 42 },
+    { x: 570, y: 210, w: 105, h: 42 }
+];
 
 startButton.addEventListener("click", () => {
     titleScreen.hidden = true;
@@ -105,6 +110,38 @@ function drawStation() {
     drawPlayer();
 }
 
+function touchesWall(x, y, wall) {
+    const nearestX = Math.max(wall.x, Math.min(x, wall.x + wall.w));
+    const nearestY = Math.max(wall.y, Math.min(y, wall.y + wall.h));
+    const dx = x - nearestX;
+    const dy = y - nearestY;
+
+    return dx * dx + dy * dy < player.radius * player.radius;
+}
+
+function movePlayer(dx, dy) {
+    player.x += dx;
+
+    for (const wall of walls) {
+        if (touchesWall(player.x, player.y, wall)) {
+            player.x -= dx;
+            break;
+        }
+    }
+
+    player.y += dy;
+
+    for (const wall of walls) {
+        if (touchesWall(player.x, player.y, wall)) {
+            player.y -= dy;
+            break;
+        }
+    }
+
+    player.x = Math.max(player.radius, Math.min(canvas.width - player.radius, player.x));
+    player.y = Math.max(player.radius, Math.min(canvas.height - player.radius, player.y));
+}
+
 function updatePlayer() {
     let dx = 0;
     let dy = 0;
@@ -119,8 +156,7 @@ function updatePlayer() {
         dy *= Math.SQRT1_2;
     }
 
-    player.x += dx * player.speed;
-    player.y += dy * player.speed;
+    movePlayer(dx * player.speed, dy * player.speed);
 
     player.x = Math.max(player.radius, Math.min(canvas.width - player.radius, player.x));
     player.y = Math.max(player.radius, Math.min(canvas.height - player.radius, player.y));
