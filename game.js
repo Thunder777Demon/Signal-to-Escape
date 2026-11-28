@@ -11,6 +11,7 @@ const colors = {
     peach: "#FFCB9A",
     mint: "#D1E8E2",
     red: "#D95D5D",
+    zombie: "#8C9B72"
 };
 
 const player = {
@@ -19,6 +20,10 @@ const player = {
     radius: 12,
     speed: 3
 };
+
+const zombies = [
+    {x: 740, y: 250}
+];
 
 const keys = new Set();
 let levelComplete = false;
@@ -109,6 +114,10 @@ function drawStation() {
         if (!part.collected) {
             drawRadioPart(part.x, part.y);
         }
+    }
+
+    for (const zombie of zombies) {
+        drawZombie(zombie);
     }
 
     drawPlayer();
@@ -245,4 +254,20 @@ function drawRadioPart(x, y) {
     ctx.moveTo(x, y - 7);
     ctx.lineTo(x + 6, y - 15);
     ctx.stroke();
+}
+function drawZombie(zombie) {
+    ctx.fillStyle = colors.zombie;
+
+    ctx.beginPath();
+    ctx.arc(zombie.x, zombie.y - 8, 10, 0, Math.PI*2);
+    ctx.fill();
+
+    ctx.fillRect(zombie.x - 9, zombie.y, 18, 19);
+
+    ctx.fillStyle = colors.red;
+
+    ctx.beginPath();
+    ctx.arc(zombie.x - 4, zombie.y - 9, 2, 0, Math.PI * 2);
+    ctx.arc(zombie.x + 4, zombie.y - 9, 2, 0, Math.PI * 2);
+    ctx.fill();
 }
