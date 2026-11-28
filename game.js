@@ -12,10 +12,32 @@ const colors = {
     mint: "#D1E8E2"
 };
 
+const player = {
+    x: 50,
+    y: 80,
+    radius: 12,
+    speed: 3
+};
+
+const keys = new Set();
+
 startButton.addEventListener("click", () => {
     titleScreen.hidden = true;
     levelScreen.hidden = false;
-    drawStation();
+    gameLoop();
+});
+
+window.addEventListener("keydown", (event) => {
+    const key = event.key.toLowerCase();
+
+    if(["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(key)) {
+        event.preventDefault();
+        keys.add(key);
+    }
+});
+
+window.addEventListener("keyup", (event) => {
+    keys.delete(event.key.toLowerCase());
 });
 
 function drawStation() {
@@ -79,6 +101,47 @@ function drawStation() {
     drawRadioPart(210, 245);
     drawRadioPart(515, 155);
     drawRadioPart(680, 270);
+
+    drawPlayer();
+}
+
+function updatePlayer() {
+    let dx = 0;
+    let dy = 0;
+
+    if (keys.has("w") || keys.has("arrowup")) dy -= 1;
+    if (keys.has("s") || keys.has("arrowdown")) dy += 1;
+    if (keys.has("a") || keys.has("arrowleft")) dx -= 1;
+    if (keys.has("d") || keys.has("arrowright")) dx += 1;
+
+    if (dx !== 0 && dy !== 0) {
+        dx *= Math.SQRT1_2;
+        dy *= Math.SQRT1_2;
+    }
+
+    player.x += dx * player.speed;
+    player.y += dy * player.speed;
+
+    player.x = Math.max(player.radius, Math.min(canvas.width - player.radius, player.x));
+    player.y = Math.max(player.radius, Math.min(canvas.height - player.radius, player.y));
+}
+
+function drawPlayer() {
+    ctx.fillStyle = colors.mint;
+    ctx.beginPath();
+    ctx.arc(player.x, player.y, player.radius, 0, Math.PI*2);
+    ctx.fill();
+
+    ctx.fillStyle = colors.peach;
+    ctx.beginPath();
+    ctx.arc(player.x + 4, player.y - 3, 3, 0, Math.PI*2);
+    ctx.fill();
+}
+
+function gameLoop() {
+    updatePlayer();
+    drawStation();
+    requestAnimationFrame(gameLoop);
 }
 
 function drawBench(x, y) {
