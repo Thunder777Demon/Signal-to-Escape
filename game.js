@@ -9,7 +9,8 @@ const colors = {
     teal: "#116466",
     tan: "#D9B08C",
     peach: "#FFCB9A",
-    mint: "#D1E8E2"
+    mint: "#D1E8E2",
+    red: "#D95D5D",
 };
 
 const player = {
@@ -20,6 +21,7 @@ const player = {
 };
 
 const keys = new Set();
+let levelComplete = false;
 const walls = [
     { x: 125, y: 145, w: 105, h: 42 },
     { x: 390, y: 105, w: 105, h: 42 },
@@ -103,9 +105,11 @@ function drawStation() {
     ctx.font = "16px Arial";
     ctx.fillText("OLD RAILWAY STATION", 400, 47);
 
-    drawRadioPart(210, 245);
-    drawRadioPart(515, 155);
-    drawRadioPart(680, 270);
+    for (const part of radioParts) {
+        if (!part.collected) {
+            drawRadioPart(part.x, part.y);
+        }
+    }
 
     drawPlayer();
 }
@@ -118,6 +122,15 @@ function touchesWall(x, y, wall) {
 
     return dx * dx + dy * dy < player.radius * player.radius;
 }
+
+const statusText = document.querySelector("#status");
+const messageText = document.querySelector("#message");
+
+const radioParts = [
+    { x: 210, y: 245, collected: false },
+    { x: 515, y: 155, collected: false },
+    { x: 680, y: 270, collected: false }
+];
 
 function movePlayer(dx, dy) {
     player.x += dx;
@@ -143,6 +156,7 @@ function movePlayer(dx, dy) {
 }
 
 function updatePlayer() {
+    if (levelComplete) return;
     let dx = 0;
     let dy = 0;
 
@@ -160,6 +174,38 @@ function updatePlayer() {
 
     player.x = Math.max(player.radius, Math.min(canvas.width - player.radius, player.x));
     player.y = Math.max(player.radius, Math.min(canvas.height - player.radius, player.y));
+
+    collectRadioParts();
+    checkExit();
+}
+
+function collectRadioParts() {
+    for (const part of radioParts) {
+        const distance = Math.hypot(player.x - part.x, player.y - part.y);
+        if (!part.collected && distance < player.radius + 10) {
+            part.collected = true;
+
+            const found = radioParts.filter((radioPart) => radioPart.collected).length;
+            statusText.textContent = `Radio parts: ${found}/${radioParts.length}`;
+            messageText.textContent = "I found a radio part!";
+        }
+    }
+}
+
+function checkExit() {
+    const distance = Math.hypot(player.x - 749, player.y - 165);
+
+    if(distance >= 40) return;
+
+    const allPartsFound = radioParts.every((part) => part.collected);
+
+    if (allPartsFound) {
+        levelComplete = true;
+        messageText.textContent = "Level 1 compleate! You Reached the exit.";
+    }
+    else{
+        messageText.textContent = "The exit it locked. Find all three radio parts first.";
+    }
 }
 
 function drawPlayer() {
@@ -188,7 +234,7 @@ function drawBench(x, y) {
 }
 
 function drawRadioPart(x, y) {
-    ctx.fillStyle = colors.peach;
+    ctx.fillStyle = colors.red;
     ctx.beginPath();
     ctx.arc(x, y, 9, 0, Math.PI * 2);
     ctx.fill();
