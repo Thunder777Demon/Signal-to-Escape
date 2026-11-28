@@ -25,6 +25,11 @@ const zombies = [
     {x: 740, y: 250}
 ];
 
+const zombieStartPositions = zombies.map((zombie) => ({
+    x: zombie.x,
+    y: zombie.y
+}));
+
 const keys = new Set();
 let levelComplete = false;
 const walls = [
@@ -41,6 +46,11 @@ startButton.addEventListener("click", () => {
 
 window.addEventListener("keydown", (event) => {
     const key = event.key.toLowerCase();
+
+    if (gameOver && key === "r") {
+        restartLevel();
+        return;
+    }
 
     if(["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(key)) {
         event.preventDefault();
@@ -140,7 +150,7 @@ const radioParts = [
     { x: 515, y: 155, collected: false },
     { x: 680, y: 270, collected: false }
 ];
-
+let gameOver = false;
 function movePlayer(dx, dy) {
     player.x += dx;
 
@@ -165,7 +175,7 @@ function movePlayer(dx, dy) {
 }
 
 function updatePlayer() {
-    if (levelComplete) return;
+    if (levelComplete || gameOver) return;
     let dx = 0;
     let dy = 0;
 
@@ -244,9 +254,43 @@ function updateZombies() {
     }
 }
 
+function checkZombieCollision() {
+    if(gameOver || levelComplete) return;
+
+    for (const zombie of zombies) {
+        const distance = Math.hypot(player.x - zombie.x, player.y - zombie.y);
+
+        if(distance < player.radius +12) {
+            gameOver = true;
+            messageText.textContent = "A zombie caught you! Press R to restart.";
+            break;
+        }
+    }
+}
+
+function restartLevel() {
+    player.x = 50;
+    player.y = 80;
+    levelComplete = false;
+    gameOver = false;
+
+    for (const part of radioPart) {
+        part.collected = false;
+    }
+
+    zombies.forEach((zombie, index) => {
+        zombie.x = zombieStartPositions[index].x;
+        zombie.y = zombieStartPositions[index].y;
+    });
+
+    statusText.textContent = `Radio parts: 0/${radioParts.length}`;
+    messageText.textContent = "Collect the radio parts and reach the exit.";
+}
+
 function gameLoop() {
     updatePlayer();
     updateZombies();
+    checkZombieCollision();
     drawStation();
     requestAnimationFrame(gameLoop);
 }
