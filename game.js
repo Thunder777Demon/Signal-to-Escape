@@ -229,8 +229,24 @@ function drawPlayer() {
     ctx.fill();
 }
 
+function updateZombies() {
+    const zombieSpeed = 1.2;
+
+    for (const zombie of zombies) {
+        const dx = player.x - zombie.x;
+        const dy = player.y - zombie.y;
+        const distance = Math.hypot(dx, dy);
+
+        if(distance > 0) {
+            zombie.x += (dx / distance) *zombieSpeed;
+            zombie.y += (dy / distance) * zombieSpeed;
+        }
+    }
+}
+
 function gameLoop() {
     updatePlayer();
+    updateZombies();
     drawStation();
     requestAnimationFrame(gameLoop);
 }
