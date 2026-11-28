@@ -1,0 +1,103 @@
+const titleScreen = document.querySelector("#title-screen");
+const levelScreen = document.querySelector("#level-screen");
+const startButton = document.querySelector("#start-button");
+const canvas = document.querySelector("#game");
+const ctx = canvas.getContext("2d");
+
+const colors = {
+    dark: "#2C3531",
+    teal: "#116466",
+    tan: "#D9B08C",
+    peach: "#FFCB9A",
+    mint: "#D1E8E2"
+};
+
+startButton.addEventListener("click", () => {
+    titleScreen.hidden = true;
+    levelScreen.hidden = false;
+    drawStation();
+});
+
+function drawStation() {
+    ctx.fillStyle = colors.dark;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.strokeStyle = colors.teal;
+    ctx.lineWidth = 1;
+
+    for (let x = 0; x < canvas.width; x += 40) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.height);
+        ctx.stroke();
+    }
+
+    for (let y = 0; y < canvas.height; y += 40) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(canvas.width, y);
+    ctx.stroke();
+    }
+
+    ctx.fillStyle = colors.teal;
+    ctx.fillRect(0, 0, canvas.width, 120);
+
+    ctx.fillStyle = colors.tan;
+    for (let x = 10; x < canvas.width; x += 40) {
+        ctx.fillRect(x, 320, 18, 110);
+    }
+
+    ctx.fillStyle = colors.mint;
+    ctx.fillRect(0, 335, canvas.width, 6);
+    ctx.fillRect(0, 408, canvas.width, 6);
+
+    ctx.fillStyle = colors.peach;
+    ctx.fillRect(0, 300, canvas.width, 8);
+
+    drawBench(125, 145);
+    drawBench(390, 105);
+    drawBench(570, 210);
+
+    ctx.fillStyle = colors.teal;
+    ctx.fillRect(725, 115, 48, 100);
+
+    ctx.fillStyle = colors.peach;
+    ctx.font = "bold 14px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("EXIT", 749, 150);
+
+    ctx.fillStyle = colors.teal;
+    ctx.fillRect(285, 20, 230, 42);
+
+    ctx.strokeStyle = colors.mint;
+    ctx.strokeRect(285, 20, 230, 42);
+
+    ctx.fillStyle = colors.mint;
+    ctx.font = "16px Arial";
+    ctx.fillText("OLD RAILWAY STATION", 400, 47);
+
+    drawRadioPart(210, 245);
+    drawRadioPart(515, 155);
+    drawRadioPart(680, 270);
+}
+
+function drawBench(x, y) {
+    ctx.fillStyle = colors.tan;
+    ctx.fillRect(x, y, 105, 18);
+    ctx.fillRect(x + 8, y + 18, 8, 24);
+    ctx.fillRect(x + 89, y + 18, 8, 24);
+}
+
+function drawRadioPart(x, y) {
+    ctx.fillStyle = colors.peach;
+    ctx.beginPath();
+    ctx.arc(x, y, 9, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = colors.mint;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x, y - 7);
+    ctx.lineTo(x + 6, y - 15);
+    ctx.stroke();
+}

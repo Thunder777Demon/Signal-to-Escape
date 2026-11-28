@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Get Signal</title>
+        <link rel="stylesheet" href="style.css">
+        <script src="game.js" defer></script>
+    </head>
+    <body>
+        <main class="game">
+            <section id="title-screen" class="title screen">
+                <p class="eyebrow">A small station. A lost signal.</p>
+                <h1>Get Signal</h1>
+                <p class="intro">
+                    You wake up at an abandoned railway station.
+                    Find the radio parts and reach the exit.    
+                </p>
+                <button id="start-button">Start Game</button>
+            </section>
+
+            <section id="level-screen" class="level-screen" hidden>
+                <h2>Level 1: Abandoned Platform</h2>
+                <p>Explore the station and look your way out.</p>
+                <canvas id="game" width="800" height="500"
+                    aria-label="An abandoned railway station">
+                </canvas>
+            </section>
+        </main>
+    </body>
+</html>

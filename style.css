@@ -1,0 +1,83 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: #2C3531;
+  color: #D1E8E2;
+  font-family: Arial, sans-serif;
+}
+
+.game {
+  width: min(94%, 840px);
+  margin: 24px auto;
+}
+
+.title-screen {
+  min-height: 420px;
+  padding: 48px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: linear-gradient(135deg, #116466, #2C3531 75%);
+  border: 1px solid #D9B08C;
+  border-radius: 12px;
+}
+
+.eyebrow {
+  color: #FFCB9A;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+}
+
+h1 {
+  margin: 8px 0;
+  color: #D1E8E2;
+  font-size: clamp(2.5rem, 8vw, 4.5rem);
+}
+
+.intro,
+.level-screen p {
+  max-width: 430px;
+  color: #D1E8E2;
+  line-height: 1.6;
+}
+
+button {
+  margin-top: 20px;
+  padding: 12px 24px;
+  border: 0;
+  border-radius: 8px;
+  background: #FFCB9A;
+  color: #2C3531;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #D9B08C;
+}
+
+.level-screen h2 {
+  color: #FFCB9A;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 2px solid #D9B08C;
+  border-radius: 8px;
+}
+
+[hidden] {
+  display: none !important;
+}
