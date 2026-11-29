@@ -122,3 +122,25 @@ canvas {
     font-size: 1.2rem;
   }
 }
+.level-screen {
+  position: relative;
+}
+.level-complete {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(30, 255, 0, 0.96);
+  text-align: center;
+}
+.level-complete h2 {
+  color:#FFCB9A;
+  font-size: 2rem;
+}
+.level-complete p {
+  color: #D1E8E2;
+}

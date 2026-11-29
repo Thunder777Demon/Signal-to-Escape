@@ -1,6 +1,9 @@
 const titleScreen = document.querySelector("#title-screen");
 const levelScreen = document.querySelector("#level-screen");
 const startButton = document.querySelector("#start-button");
+const levelCompleteScreen = document.querySelector("#level-complete");
+const continueButton = document.querySelector("#continue-button");
+const completeMessage = document.querySelector("#complete-message");
 const canvas = document.querySelector("#game");
 const ctx = canvas.getContext("2d");
 
@@ -32,6 +35,7 @@ const zombieStartPositions = zombies.map((zombie) => ({
 
 const keys = new Set();
 let levelComplete = false;
+let currentLevel = 1;
 const walls = [
     { x: 125, y: 145, w: 105, h: 42 },
     { x: 390, y: 105, w: 105, h: 42 },
@@ -61,6 +65,8 @@ window.addEventListener("keydown", (event) => {
 window.addEventListener("keyup", (event) => {
     keys.delete(event.key.toLowerCase());
 });
+
+continueButton.addEventListener("click", continueToNextLevel);
 
 function drawStation() {
     ctx.fillStyle = colors.dark;
@@ -220,7 +226,8 @@ function checkExit() {
 
     if (allPartsFound) {
         levelComplete = true;
-        messageText.textContent = "Level 1 compleate! You Reached the exit.";
+        levelCompleteScreen.hidden = false;
+        completeMessage.textContent = `Level ${currentLevel} cleared! You escaped ${zombies.length} zombies.`;
     }
     else{
         messageText.textContent = "The exit it locked. Find all three radio parts first.";
@@ -274,7 +281,7 @@ function restartLevel() {
     levelComplete = false;
     gameOver = false;
 
-    for (const part of radioPart) {
+    for (const part of radioParts) {
         part.collected = false;
     }
 
@@ -285,6 +292,31 @@ function restartLevel() {
 
     statusText.textContent = `Radio parts: 0/${radioParts.length}`;
     messageText.textContent = "Collect the radio parts and reach the exit.";
+}
+
+function continueToNextLevel() {
+    currentLevel += 1;
+    levelComplete = false;
+    gameOver = false;
+
+    player.x = 50;
+    player.y = 80;
+
+    for (const part of radioParts) {
+        part.collected = false;
+    }
+    const angle = zombies.length * (Math.PI * 2 / 5);
+    const newZombie = {
+        x: 400 + Math.cos(angle) * 340,
+        y: 250 + Math.sin(angle) *200
+    };
+
+    zombies.push(newZombie);
+    zombieStartPositions.push({x: newZombie.x, y: newZombie.y});
+
+    statusText.textContent = `Level ${currentLevel} - Radio parts: 0/${radioParts.length}`;
+    messageText.textContent = "Collect the radio parts and reach the exit.";
+    levelCompleteScreen.hidden = true;
 }
 
 function gameLoop() {
