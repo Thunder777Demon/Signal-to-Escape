@@ -247,16 +247,29 @@ function drawPlayer() {
 }
 
 function updateZombies() {
-    const zombieSpeed = 1.2;
+    if (gameOver || levelComplete) return;
 
-    for (const zombie of zombies) {
+    const zombieSpeed = 1.2;
+    const minimumGap = 28;
+
+    for (let i = 0; i < zombies.length; i++) {
+        const zombie = zombies[i];
         const dx = player.x - zombie.x;
         const dy = player.y - zombie.y;
         const distance = Math.hypot(dx, dy);
 
-        if(distance > 0) {
-            zombie.x += (dx / distance) *zombieSpeed;
-            zombie.y += (dy / distance) * zombieSpeed;
+        if (distance === 0) continue;
+
+        const nextX = zombie.x + (dx / distance) * zombieSpeed;
+        const nextY = zombie.y + (dy / distance) * zombieSpeed;
+
+        const wouldOverlap = zombies.some((other, otherIndex) => {
+            if (otherIndex === i) return false;
+            return Math.hypot(nextX - other.x, nextY - other.y) < minimumGap;
+        });
+        if (!wouldOverlap) {
+            zombie.x = nextX;
+            zombie.y = nextY;
         }
     }
 }
