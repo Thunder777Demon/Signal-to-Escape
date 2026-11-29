@@ -250,28 +250,63 @@ function updateZombies() {
     if (gameOver || levelComplete) return;
 
     const zombieSpeed = 1.2;
-    const minimumGap = 28;
+    const avoidDistance = 32;
 
-    for (let i = 0; i < zombies.length; i++) {
-        const zombie = zombies[i];
-        const dx = player.x - zombie.x;
-        const dy = player.y - zombie.y;
-        const distance = Math.hypot(dx, dy);
+    const nextPositions = zombies.map((zombie, index) => {
+        let moveX = player.x - zombie.x;
+        let moveY = player.y - zombie.y;
+        const chaseDistance = Math.hypot(moveX, moveY);
 
-        if (distance === 0) continue;
-
-        const nextX = zombie.x + (dx / distance) * zombieSpeed;
-        const nextY = zombie.y + (dy / distance) * zombieSpeed;
-
-        const wouldOverlap = zombies.some((other, otherIndex) => {
-            if (otherIndex === i) return false;
-            return Math.hypot(nextX - other.x, nextY - other.y) < minimumGap;
-        });
-        if (!wouldOverlap) {
-            zombie.x = nextX;
-            zombie.y = nextY;
+        if (chaseDistance > 0) {
+            moveX /= chaseDistance;
+            moveY /= chaseDistance;
         }
-    }
+
+        let avoidX = 0;
+        let avoidY= 0;
+        for (let otherIndex = 0; otherIndex < zombies.length; otherIndex++) {
+            if (otherIndex === index) continue;
+            const other = zombies[otherIndex];
+            const awayX = zombie.x - other.x;
+            const awayY = zombie.y - other.y;
+            const distance = Math.hypot(awayX, awayY);
+
+            if (distance < avoidDistance) {
+                if (distance > 0) {
+                    const strength = (avoidDistance - distance) / avoidDistance;
+                    avoidX += (awayX / distance)* strength;
+                    avoidY += (awayY / distance) * strength;
+                } else{
+                    const angle = (index + 1) * 2.40;
+                    avoidX += Math.cos(angle);
+                    avoidY += Math.sin(angle);
+                }
+            }
+        }
+
+        moveX += avoidX * 1.5;
+        moveY += avoidY * 1.5;
+
+        let moveLength = Math.hypot(moveX, moveY);
+
+        if (moveLength < 0.001) {
+            moveX = player.x - zombie.x;
+            moveY = player.y - zombie.y;
+            moveLength = Math.hypot(moveX, moveY);
+        }
+        if (moveLength > 0) {
+            moveX /= moveLength;
+            moveY /= moveLength;
+        }
+        return {
+            x: zombie.x + moveX * zombieSpeed,
+            y: zombie.y + moveY * zombieSpeed,
+        };
+    });
+    zombies.forEach((zombie, index) => {
+        zombie.x = nextPositions[index].x;
+        zombie.y = nextPositions[index].y;
+    });
 }
 
 function checkZombieCollision() {
@@ -318,10 +353,12 @@ function continueToNextLevel() {
     for (const part of radioParts) {
         part.collected = false;
     }
-    const angle = zombies.length * (Math.PI * 2 / 5);
+    const spawnIndex = zombies.length;
+    const angle = spawnIndex * 2.4
+
     const newZombie = {
-        x: 400 + Math.cos(angle) * 340,
-        y: 250 + Math.sin(angle) *200
+        x: 400 + Math.cos(angle) * 330,
+        y: 250 + Math.sin(angle) * 190
     };
 
     zombies.push(newZombie);
